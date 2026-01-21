@@ -3,328 +3,483 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Diário de Saúde Mental — Check-in</title>
-
-  <!-- Chart.js (gráficos) -->
+  <title>Diário de Saúde Mental</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-
   <style>
     :root{
-      --bg:#fbf7f2;
-      --card:#ffffff;
-      --text:#222;
-      --muted:#6b6b6b;
-      --border:#eadfd5;
-      --accent:#b8896a;
-      --accent2:#8c6b57;
-      --danger:#b42318;
-      --ok:#0f766e;
-      --shadow:0 10px 28px rgba(0,0,0,.06);
-      --r:18px;
+      --bg:#fbf7f2; --card:#fff; --text:#222; --muted:#6b6b6b;
+      --border:#eadfd5; --accent:#b8896a; --accent2:#8c6b57;
+      --danger:#b42318; --shadow:0 10px 28px rgba(0,0,0,.06); --r:18px;
     }
     *{box-sizing:border-box}
-    body{
-      margin:0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      background:var(--bg);
-      color:var(--text);
-      line-height:1.2;
-    }
-    .wrap{
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 18px 14px 70px;
-    }
-    header{
-      display:flex;
-      gap:12px;
-      align-items:flex-start;
-      justify-content:space-between;
-      margin-bottom:14px;
-    }
-    .brand{
-      display:flex; flex-direction:column; gap:6px;
-    }
-    .brand h1{
-      margin:0; font-size: 18px; letter-spacing:.2px;
-    }
-    .brand .sub{
-      margin:0; color:var(--muted); font-size: 13px;
-    }
-    .top-actions{
-      display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;
-    }
-    button, .btn{
-      border:1px solid var(--border);
-      background:var(--card);
-      padding:10px 12px;
-      border-radius: 999px;
-      cursor:pointer;
-      font-weight:600;
-      color:var(--text);
-      box-shadow: 0 2px 10px rgba(0,0,0,.03);
-    }
-    button.primary{
-      background:var(--accent);
-      color:#fff;
-      border-color:transparent;
-    }
-    button.danger{
-      background: #fff;
-      color: var(--danger);
-      border-color: rgba(180,35,24,.35);
-    }
-    button:active{transform: translateY(1px)}
-    .grid{
-      display:grid;
-      grid-template-columns: 1.1fr .9fr;
-      gap: 12px;
-    }
-    @media (max-width: 920px){
-      .grid{grid-template-columns:1fr}
-      header{flex-direction:column; align-items:stretch}
-      .top-actions{justify-content:flex-start}
-    }
-    .card{
-      background:var(--card);
-      border:1px solid var(--border);
-      border-radius: var(--r);
-      box-shadow: var(--shadow);
-      padding: 14px;
-    }
-    .card h2{
-      margin:0 0 10px;
-      font-size: 15px;
-      display:flex; align-items:center; justify-content:space-between;
-      gap:10px;
-    }
-    .chip{
-      font-size:12px;
-      color:var(--muted);
-      border:1px solid var(--border);
-      padding:6px 10px;
-      border-radius:999px;
-    }
-    .row{
-      display:grid;
-      grid-template-columns: 1fr 1fr;
-      gap:10px;
-    }
-    @media (max-width: 520px){
-      .row{grid-template-columns:1fr}
-    }
-    label{
-      display:block;
-      font-size:12px;
-      color:var(--muted);
-      margin: 10px 0 6px;
-    }
-    input[type="text"], input[type="number"], input[type="date"], textarea, select{
-      width:100%;
-      padding: 10px 12px;
-      border:1px solid var(--border);
-      border-radius: 12px;
-      background:#fff;
-      outline:none;
-      font-size:14px;
-    }
-    textarea{min-height:72px; resize:vertical}
-    .scale{
-      display:grid;
-      grid-template-columns: 1fr auto;
-      gap:10px;
-      align-items:center;
-      padding:10px 12px;
-      border:1px solid var(--border);
-      border-radius: 14px;
-      background:#fff;
-      margin-top:6px;
-    }
-    .scale input[type="range"]{
-      width:100%;
-      accent-color: var(--accent2);
-    }
-    .scale .val{
-      min-width:44px;
-      text-align:center;
-      font-weight:800;
-      color: var(--accent2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 10px;
-    }
-    .toggle-row{
-      display:flex; gap:8px; flex-wrap:wrap;
-      margin-top:8px;
-    }
-    .toggle{
-      display:inline-flex;
-      align-items:center;
-      gap:8px;
-      border:1px solid var(--border);
-      padding:10px 12px;
-      border-radius: 999px;
-      background:#fff;
-      cursor:pointer;
-      user-select:none;
-      font-weight:700;
-      font-size:13px;
-    }
-    .toggle input{display:none}
-    .toggle[data-on="true"]{
-      border-color: rgba(184,137,106,.45);
-      box-shadow: 0 0 0 3px rgba(184,137,106,.12);
-    }
-    .toggle .dot{
-      width:10px; height:10px; border-radius:50%;
-      background: #c9c9c9;
-    }
-    .toggle[data-on="true"] .dot{background: var(--accent)}
-    .divider{
-      height:1px; background: var(--border); margin: 12px 0;
-    }
-    .mini{
-      display:flex;
-      gap:10px;
-      flex-wrap:wrap;
-      margin-top:10px;
-    }
-    .stat{
-      flex: 1 1 150px;
-      border:1px solid var(--border);
-      border-radius: 16px;
-      padding: 10px 12px;
-      background:#fff;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:12px;
-    }
-    .stat .k{
-      font-size:12px;
-      color:var(--muted);
-    }
-    .stat .v{
-      font-size:16px;
-      font-weight:900;
-      color: var(--accent2);
-    }
-    .warn{
-      border: 1px solid rgba(180,35,24,.35);
-      background: rgba(180,35,24,.06);
-      color:#6b0f0c;
-      padding: 10px 12px;
-      border-radius: 14px;
-      font-size: 13px;
-      line-height: 1.35;
-      display:none;
-    }
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    .wrap{max-width:1100px;margin:0 auto;padding:18px 14px 70px}
+    header{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}
+    h1{margin:0;font-size:20px}
+    .sub{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .top-actions{display:flex;gap:8px;flex-wrap:wrap}
+    button{border:1px solid var(--border);background:var(--card);padding:10px 12px;border-radius:999px;cursor:pointer;font-weight:800}
+    button.primary{background:var(--accent);color:#fff;border-color:transparent}
+    button.danger{color:var(--danger);border-color:rgba(180,35,24,.35)}
+    .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:12px}
+    @media (max-width:920px){.grid{grid-template-columns:1fr}}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:14px}
+    .card h2{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .chip{font-size:12px;color:var(--muted);border:1px solid var(--border);padding:6px 10px;border-radius:999px}
+    label{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px}
+    input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:#fff;font-size:14px;outline:none}
+    textarea{min-height:72px;resize:vertical}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    @media (max-width:520px){.row{grid-template-columns:1fr}}
+    .scale{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:14px;background:#fff}
+    .scale input[type="range"]{width:100%;accent-color:var(--accent2)}
+    .val{min-width:44px;text-align:center;font-weight:900;color:var(--accent2);border:1px solid var(--border);border-radius:12px;padding:8px 10px}
+    .divider{height:1px;background:var(--border);margin:12px 0}
+    .warn{border:1px solid rgba(180,35,24,.35);background:rgba(180,35,24,.06);color:#6b0f0c;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.35;display:none}
     .warn.show{display:block}
-    .small-note{
-      color:var(--muted);
-      font-size:12px;
-      margin-top:10px;
-      line-height:1.35;
-    }
-    .chart-wrap{
-      height: 220px;
-      margin-top: 6px;
-    }
+    .mini{display:flex;gap:10px;flex-wrap:wrap}
+    .stat{flex:1 1 150px;border:1px solid var(--border);border-radius:16px;padding:10px 12px;background:#fff;display:flex;justify-content:space-between;gap:12px;align-items:center}
+    .k{font-size:12px;color:var(--muted)}
+    .v{font-size:16px;font-weight:900;color:var(--accent2)}
+    .chart-wrap{height:220px;margin-top:6px}
     .chart-wrap.tall{height:260px}
-    .list{
-      margin-top:10px;
-      display:flex;
-      flex-direction:column;
-      gap:8px;
-      max-height: 320px;
-      overflow:auto;
-      padding-right:4px;
-    }
-    .item{
-      border:1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
-      background:#fff;
-      display:flex;
-      align-items:flex-start;
-      justify-content:space-between;
-      gap:12px;
-    }
-    .item .meta{
-      display:flex;
-      flex-direction:column;
-      gap:4px;
-      min-width: 0;
-    }
-    .item .meta .t{
-      font-weight:900;
-      font-size:13px;
-    }
-    .item .meta .s{
-      font-size:12px;
-      color:var(--muted);
-      line-height:1.35;
-      white-space:nowrap;
-      overflow:hidden;
-      text-overflow:ellipsis;
-      max-width: 520px;
-    }
-    .item .pill{
-      font-size:12px;
-      padding:6px 10px;
-      border-radius:999px;
-      border:1px solid var(--border);
-      color:var(--muted);
-      white-space:nowrap;
-    }
-    .item .actions{
-      display:flex;
-      gap:6px;
-      flex-wrap:wrap;
-      justify-content:flex-end;
-    }
-    .link{
-      text-decoration: underline;
-      color: var(--accent2);
-      cursor:pointer;
-      font-weight:700;
-    }
-    footer{
-      margin-top: 14px;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.35;
-    }
+    .list{margin-top:10px;display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto;padding-right:4px}
+    .item{border:1px solid var(--border);border-radius:14px;padding:10px 12px;background:#fff;display:flex;justify-content:space-between;gap:12px}
+    .meta{min-width:0}
+    .t{font-weight:900;font-size:13px}
+    .s{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:520px;line-height:1.35}
+    .pill{font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+    footer{margin-top:14px;color:var(--muted);font-size:12px;line-height:1.35}
     .hidden{display:none}
+    a.link{color:var(--accent2);font-weight:900;text-decoration:underline;cursor:pointer}
   </style>
 </head>
 
 <body>
   <div class="wrap">
     <header>
-      <div class="brand">
+      <div>
         <h1>Diário de Saúde Mental</h1>
-        <p class="sub">Check-in rápido • gráficos automáticos • tudo fica salvo neste dispositivo (local)</p>
+        <p class="sub">Check-in rápido • gráficos • tudo fica salvo no dispositivo (local)</p>
       </div>
       <div class="top-actions">
-        <button class="btn" id="btnExport">Exportar (JSON)</button>
-        <button class="btn" id="btnImport">Importar</button>
+        <button id="btnExport">Exportar (JSON)</button>
+        <button id="btnImport">Importar</button>
         <button class="danger" id="btnClear">Apagar tudo</button>
-        <button class="primary" id="btnSaveTop">Salvar check-in</button>
+        <button class="primary" id="btnSaveTop">Salvar</button>
       </div>
     </header>
 
     <div class="warn" id="safetyBanner">
-      <strong>Atenção:</strong> você marcou <strong>ideação de autoagressão</strong> ou intensidade alta.
-      Se você estiver em risco imediato, procure ajuda agora:
-      <br>• <strong>CVV 188</strong> (24h) • <strong>SAMU 192</strong> • Emergência local.
-      <br><span class="small-note">Este site não substitui atendimento médico/urgência.</span>
+      <strong>Atenção:</strong> você marcou risco alto.
+      Se houver risco imediato: <strong>CVV 188</strong> • <strong>SAMU 192</strong> • Emergência local.
+      <br><span style="font-size:12px;color:var(--muted)">Isto não substitui atendimento médico/urgência.</span>
     </div>
 
-    <!-- O RESTO DO CÓDIGO SEGUE IGUAL AO QUE VOCÊ RECEBEU ANTES -->
-    <!-- Se quiser, eu posso reenviar também a parte final do <script> novamente -->
+    <div class="grid">
+      <!-- FORM -->
+      <section class="card">
+        <h2>Check-in <span class="chip" id="todayChip"></span></h2>
 
+        <div class="row">
+          <div>
+            <label>Data</label>
+            <input type="date" id="date" />
+          </div>
+          <div>
+            <label>Humor (emoji)</label>
+            <select id="moodEmoji">
+              <option value="😞">😞 Ruim</option>
+              <option value="😐" selected>😐 Neutro</option>
+              <option value="🙂">🙂 Ok</option>
+              <option value="😄">😄 Bom</option>
+              <option value="🤩">🤩 Ótimo</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Humor (0–10)</label>
+        <div class="scale">
+          <input type="range" id="mood" min="0" max="10" step="1" value="5" />
+          <div class="val" id="moodVal">5</div>
+        </div>
+
+        <label>Ansiedade (0–10)</label>
+        <div class="scale">
+          <input type="range" id="anxiety" min="0" max="10" step="1" value="5" />
+          <div class="val" id="anxietyVal">5</div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Horas de sono</label>
+            <input type="number" id="sleepHours" min="0" max="16" step="0.5" placeholder="Ex: 7.5" />
+          </div>
+          <div>
+            <label>Qualidade do sono</label>
+            <select id="sleepQuality">
+              <option value="ruim">Ruim</option>
+              <option value="regular" selected>Regular</option>
+              <option value="boa">Boa</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row">
+          <div>
+            <label>Teve crise hoje?</label>
+            <select id="hadCrisis">
+              <option value="nao" selected>Não</option>
+              <option value="sim">Sim</option>
+            </select>
+          </div>
+          <div>
+            <label>Usou medicação SOS?</label>
+            <select id="usedSOS">
+              <option value="nao" selected>Não</option>
+              <option value="sim">Sim</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Qual SOS?</label>
+            <input type="text" id="sosMed" placeholder="Ex: clonazepam 0,25mg" />
+          </div>
+          <div>
+            <label>Ajuda do SOS</label>
+            <select id="sosHelp">
+              <option value="">(se não usou)</option>
+              <option value="pouco">Pouco</option>
+              <option value="moderado">Moderado</option>
+              <option value="muito">Muito</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row">
+          <div>
+            <label>Pensamentos de autoagressão?</label>
+            <select id="selfHarmThoughts">
+              <option value="nao" selected>Não</option>
+              <option value="sim">Sim</option>
+            </select>
+          </div>
+          <div>
+            <label>Intensidade (0–10)</label>
+            <div class="scale">
+              <input type="range" id="riskIntensity" min="0" max="10" step="1" value="0" />
+              <div class="val" id="riskVal">0</div>
+            </div>
+          </div>
+        </div>
+
+        <label>Observação curta (opcional)</label>
+        <textarea id="note" maxlength="240" placeholder="Ex: gatilho no trabalho; respiração ajudou."></textarea>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="primary" id="btnSave">Salvar check-in</button>
+          <button id="btnReset">Limpar</button>
+        </div>
+
+        <footer>
+          Privacidade: dados ficam no seu navegador. Se apagar dados do navegador, os registros somem.
+        </footer>
+      </section>
+
+      <!-- DASH -->
+      <aside class="card">
+        <h2>Painel (30 dias) <span class="chip" id="countChip"></span></h2>
+
+        <div class="mini">
+          <div class="stat"><div><div class="k">Humor médio</div><div class="v" id="avgMood">—</div></div><div class="pill">0–10</div></div>
+          <div class="stat"><div><div class="k">Ansiedade média</div><div class="v" id="avgAnx">—</div></div><div class="pill">0–10</div></div>
+          <div class="stat"><div><div class="k">Crises</div><div class="v" id="crisisCount">—</div></div><div class="pill">30d</div></div>
+          <div class="stat"><div><div class="k">SOS</div><div class="v" id="sosCount">—</div></div><div class="pill">30d</div></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div style="font-weight:900;font-size:13px">Humor & Ansiedade</div>
+        <div class="chart-wrap tall"><canvas id="chartMood"></canvas></div>
+
+        <div class="divider"></div>
+
+        <div style="font-weight:900;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <span>Registros recentes</span>
+          <a class="link" id="btnDownloadCSV">baixar CSV</a>
+        </div>
+        <div class="list" id="recentList"></div>
+      </aside>
+    </div>
   </div>
+
+  <input type="file" id="importFile" accept="application/json" class="hidden" />
+
+  <script>
+    const STORAGE_KEY = "mental_checkins_v2";
+    const $ = (id)=>document.getElementById(id);
+
+    const todayISO = ()=>{
+      const d=new Date();
+      const tz=d.getTimezoneOffset()*60000;
+      return new Date(d-tz).toISOString().slice(0,10);
+    };
+    const fmtDate = (iso)=>{
+      if(!iso) return "—";
+      const [y,m,d]=iso.split("-");
+      return `${d}/${m}/${y}`;
+    };
+    const mean = (arr)=>{
+      const a=arr.filter(n=>Number.isFinite(n));
+      if(!a.length) return null;
+      return a.reduce((x,y)=>x+y,0)/a.length;
+    };
+    const loadAll = ()=>{
+      try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]"); }catch{ return []; }
+    };
+    const saveAll = (arr)=> localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+    const uniqId = ()=> "id_"+Math.random().toString(16).slice(2)+"_"+Date.now().toString(16);
+    const last30 = (arr)=>{
+      const c=new Date(); c.setDate(c.getDate()-29);
+      const cut=new Date(c.getTime()-c.getTimezoneOffset()*60000).toISOString().slice(0,10);
+      return arr.filter(x=>(x.date||"")>=cut);
+    };
+
+    function bindRange(id,out){
+      const r=$(id), o=$(out);
+      const sync=()=>o.textContent=r.value;
+      r.addEventListener("input", sync); sync();
+    }
+    bindRange("mood","moodVal");
+    bindRange("anxiety","anxietyVal");
+    bindRange("riskIntensity","riskVal");
+
+    function updateSafety(){
+      const sh = $("selfHarmThoughts").value==="sim";
+      const ri = Number($("riskIntensity").value||0);
+      $("safetyBanner").classList.toggle("show", sh || ri>=8);
+    }
+    ["selfHarmThoughts","riskIntensity"].forEach(id=>{
+      $(id).addEventListener("change", updateSafety);
+      $(id).addEventListener("input", updateSafety);
+    });
+
+    function getForm(){
+      return {
+        id: currentId || uniqId(),
+        date: $("date").value || todayISO(),
+        moodEmoji: $("moodEmoji").value,
+        mood: Number($("mood").value),
+        anxiety: Number($("anxiety").value),
+        sleepHours: Number($("sleepHours").value||0),
+        sleepQuality: $("sleepQuality").value,
+        hadCrisis: $("hadCrisis").value==="sim",
+        usedSOS: $("usedSOS").value==="sim",
+        sosMed: ($("sosMed").value||"").trim(),
+        sosHelp: $("sosHelp").value||"",
+        selfHarmThoughts: $("selfHarmThoughts").value,
+        riskIntensity: Number($("riskIntensity").value||0),
+        note: ($("note").value||"").trim(),
+        createdAt: new Date().toISOString()
+      };
+    }
+
+    function setForm(x){
+      $("date").value = x.date || todayISO();
+      $("moodEmoji").value = x.moodEmoji || "😐";
+      $("mood").value = String(x.mood??5); $("moodVal").textContent=$("mood").value;
+      $("anxiety").value = String(x.anxiety??5); $("anxietyVal").textContent=$("anxiety").value;
+      $("sleepHours").value = x.sleepHours ?? "";
+      $("sleepQuality").value = x.sleepQuality || "regular";
+      $("hadCrisis").value = x.hadCrisis ? "sim" : "nao";
+      $("usedSOS").value = x.usedSOS ? "sim" : "nao";
+      $("sosMed").value = x.sosMed || "";
+      $("sosHelp").value = x.sosHelp || "";
+      $("selfHarmThoughts").value = x.selfHarmThoughts || "nao";
+      $("riskIntensity").value = String(x.riskIntensity??0); $("riskVal").textContent=$("riskIntensity").value;
+      $("note").value = x.note || "";
+      updateSafety();
+    }
+
+    function resetForm(){
+      currentId=null;
+      setForm({
+        date: todayISO(),
+        moodEmoji:"😐", mood:5, anxiety:5,
+        sleepHours:"", sleepQuality:"regular",
+        hadCrisis:false, usedSOS:false, sosMed:"", sosHelp:"",
+        selfHarmThoughts:"nao", riskIntensity:0, note:""
+      });
+    }
+
+    let chartMood=null;
+    function renderCharts(rows30){
+      const asc=[...rows30].sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+      const labels=asc.map(x=>x.date?.slice(5).replace("-","/")||"");
+      const mood=asc.map(x=>x.mood ?? null);
+      const anx=asc.map(x=>x.anxiety ?? null);
+
+      if(chartMood) chartMood.destroy();
+      chartMood = new Chart($("chartMood"),{
+        type:"line",
+        data:{ labels, datasets:[
+          { label:"Humor", data:mood, tension:.35 },
+          { label:"Ansiedade", data:anx, tension:.35 }
+        ]},
+        options:{
+          responsive:true, maintainAspectRatio:false,
+          scales:{ x:{ grid:{display:false}}, y:{ beginAtZero:true, suggestedMax:10 } }
+        }
+      });
+    }
+
+    function renderRecent(all){
+      const list=$("recentList");
+      list.innerHTML="";
+      const sorted=[...all].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,12);
+
+      if(!sorted.length){
+        list.innerHTML = `<div class="item"><div class="meta"><div class="t">Nenhum registro ainda</div><div class="s">Preencha o check-in e clique em salvar.</div></div><span class="pill">—</span></div>`;
+        return;
+      }
+
+      sorted.forEach(x=>{
+        const flags=[];
+        if(x.hadCrisis) flags.push("Crise");
+        if(x.usedSOS) flags.push("SOS");
+        if(x.selfHarmThoughts==="sim" || (x.riskIntensity>=8)) flags.push("⚠️");
+
+        const title = `${fmtDate(x.date)} • ${x.moodEmoji||"😐"} • Humor ${x.mood}/10`;
+        const sub = `Ans ${x.anxiety}/10 • Sono ${Number.isFinite(x.sleepHours)?x.sleepHours:"—"}h • ${x.note||""}`.trim();
+
+        const el=document.createElement("div");
+        el.className="item";
+        el.innerHTML = `
+          <div class="meta">
+            <div class="t">${title}</div>
+            <div class="s" title="${sub.replaceAll('"',"&quot;")}">${sub}</div>
+          </div>
+          <div class="actions">
+            <span class="pill">${flags.length?flags.join(" · "):"OK"}</span>
+            <button data-edit="1">Editar</button>
+            <button class="danger" data-del="1">Excluir</button>
+          </div>
+        `;
+        el.querySelector('[data-edit]').addEventListener("click",()=>{
+          currentId=x.id; setForm(x); window.scrollTo({top:0,behavior:"smooth"});
+        });
+        el.querySelector('[data-del]').addEventListener("click",()=>{
+          const next=loadAll().filter(r=>r.id!==x.id);
+          saveAll(next); currentId=null; refresh();
+        });
+        list.appendChild(el);
+      });
+    }
+
+    function toCSV(rows){
+      const cols=["date","moodEmoji","mood","anxiety","sleepHours","sleepQuality","hadCrisis","usedSOS","sosMed","sosHelp","selfHarmThoughts","riskIntensity","note"];
+      const esc=(v)=>`"${String(v??"").replaceAll('"','""')}"`;
+      const lines=[cols.join(",")];
+      rows.forEach(r=> lines.push(cols.map(c=>esc(r[c])).join(",")));
+      return lines.join("\n");
+    }
+
+    function download(name,text,mime){
+      const blob=new Blob([text],{type:mime||"text/plain"});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement("a");
+      a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    let currentId=null;
+
+    function upsert(rec){
+      const all=loadAll();
+      const i=all.findIndex(x=>x.id===rec.id);
+      if(i>=0){ rec.createdAt=all[i].createdAt||rec.createdAt; all[i]=rec; }
+      else all.push(rec);
+      saveAll(all);
+    }
+
+    function refresh(){
+      const all=loadAll();
+      const rows30=last30(all);
+
+      $("todayChip").textContent = `Hoje: ${fmtDate(todayISO())}`;
+      $("countChip").textContent = `${rows30.length} registro(s)`;
+
+      $("avgMood").textContent = (mean(rows30.map(x=>x.mood)) ?? null) === null ? "—" : mean(rows30.map(x=>x.mood)).toFixed(1);
+      $("avgAnx").textContent  = (mean(rows30.map(x=>x.anxiety)) ?? null) === null ? "—" : mean(rows30.map(x=>x.anxiety)).toFixed(1);
+      $("crisisCount").textContent = String(rows30.filter(x=>x.hadCrisis).length);
+      $("sosCount").textContent = String(rows30.filter(x=>x.usedSOS).length);
+
+      renderCharts(rows30);
+      renderRecent(all);
+    }
+
+    function handleSave(){
+      const rec=getForm();
+      upsert(rec);
+      currentId=null;
+      refresh();
+      $("btnSave").textContent="Salvo ✓";
+      $("btnSaveTop").textContent="Salvo ✓";
+      setTimeout(()=>{ $("btnSave").textContent="Salvar check-in"; $("btnSaveTop").textContent="Salvar"; }, 900);
+    }
+
+    $("btnSave").addEventListener("click", handleSave);
+    $("btnSaveTop").addEventListener("click", handleSave);
+    $("btnReset").addEventListener("click", resetForm);
+
+    $("btnClear").addEventListener("click",()=>{
+      if(!confirm("Apagar TODOS os registros deste dispositivo? (não dá para desfazer)")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      resetForm(); refresh();
+    });
+
+    $("btnExport").addEventListener("click",()=>{
+      const payload={ exportedAt:new Date().toISOString(), version:2, records:loadAll() };
+      download(`checkins_${todayISO()}.json`, JSON.stringify(payload,null,2), "application/json");
+    });
+
+    $("btnImport").addEventListener("click",()=> $("importFile").click());
+    $("importFile").addEventListener("change", async (e)=>{
+      const f=e.target.files?.[0]; if(!f) return;
+      try{
+        const data=JSON.parse(await f.text());
+        const records=Array.isArray(data) ? data : (data.records||[]);
+        if(!Array.isArray(records)) throw new Error("formato inválido");
+        const cur=loadAll();
+        const map=new Map(cur.map(x=>[x.id,x]));
+        records.forEach(r=>{ if(r && r.id) map.set(r.id,r); });
+        saveAll([...map.values()]);
+        alert("Importado com sucesso.");
+        refresh();
+      }catch{
+        alert("Não consegui importar. Use um JSON exportado por este site.");
+      }finally{
+        e.target.value="";
+      }
+    });
+
+    $("btnDownloadCSV").addEventListener("click",()=>{
+      const all=[...loadAll()].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+      download(`checkins_${todayISO()}.csv`, toCSV(all), "text/csv");
+    });
+
+    // init
+    $("date").value=todayISO();
+    resetForm();
+    refresh();
+  </script>
 </body>
 </html>
+
 
