@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Diário de Saúde Mental</title>
+  <title>Dra. Julia Peral | Saúde Mental — Diário</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
   <style>
     :root{
       --bg:#fbf7f2; --card:#fff; --text:#222; --muted:#6b6b6b;
@@ -13,16 +14,35 @@
     }
     *{box-sizing:border-box}
     body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
-    .wrap{max-width:1100px;margin:0 auto;padding:18px 14px 70px}
+    .wrap{max-width:1180px;margin:0 auto;padding:18px 14px 70px}
     header{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}
-    h1{margin:0;font-size:20px}
-    .sub{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .brand{display:flex;flex-direction:column;gap:6px}
+    .logo{
+      font-weight:900;
+      letter-spacing:.2px;
+      font-size:20px;
+      line-height:1.1;
+    }
+    .logo small{
+      display:inline-block;
+      font-weight:800;
+      color:var(--accent2);
+      letter-spacing:.35px;
+      margin-left:8px;
+      font-size:12px;
+      vertical-align:middle;
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:4px 10px;
+      background:#fff;
+    }
+    .sub{margin:0;color:var(--muted);font-size:13px;line-height:1.35}
     .top-actions{display:flex;gap:8px;flex-wrap:wrap}
     button{border:1px solid var(--border);background:var(--card);padding:10px 12px;border-radius:999px;cursor:pointer;font-weight:800}
     button.primary{background:var(--accent);color:#fff;border-color:transparent}
     button.danger{color:var(--danger);border-color:rgba(180,35,24,.35)}
-    .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:12px}
-    @media (max-width:920px){.grid{grid-template-columns:1fr}}
+    .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}
+    @media (max-width:980px){.grid{grid-template-columns:1fr}}
     .card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:14px}
     .card h2{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:10px}
     .chip{font-size:12px;color:var(--muted);border:1px solid var(--border);padding:6px 10px;border-radius:999px}
@@ -30,20 +50,20 @@
     input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:#fff;font-size:14px;outline:none}
     textarea{min-height:72px;resize:vertical}
     .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    @media (max-width:520px){.row{grid-template-columns:1fr}}
+    @media (max-width:540px){.row{grid-template-columns:1fr}}
     .scale{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:14px;background:#fff}
     .scale input[type="range"]{width:100%;accent-color:var(--accent2)}
     .val{min-width:44px;text-align:center;font-weight:900;color:var(--accent2);border:1px solid var(--border);border-radius:12px;padding:8px 10px}
-    .divider{height:1px;background:var(--border);margin:12px 0}
+    .divider{height:1px;background:var(--border);margin:14px 0}
     .warn{border:1px solid rgba(180,35,24,.35);background:rgba(180,35,24,.06);color:#6b0f0c;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.35;display:none}
     .warn.show{display:block}
     .mini{display:flex;gap:10px;flex-wrap:wrap}
-    .stat{flex:1 1 150px;border:1px solid var(--border);border-radius:16px;padding:10px 12px;background:#fff;display:flex;justify-content:space-between;gap:12px;align-items:center}
+    .stat{flex:1 1 160px;border:1px solid var(--border);border-radius:16px;padding:10px 12px;background:#fff;display:flex;justify-content:space-between;gap:12px;align-items:center}
     .k{font-size:12px;color:var(--muted)}
     .v{font-size:16px;font-weight:900;color:var(--accent2)}
     .chart-wrap{height:220px;margin-top:6px}
-    .chart-wrap.tall{height:260px}
-    .list{margin-top:10px;display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto;padding-right:4px}
+    .chart-wrap.tall{height:270px}
+    .list{margin-top:10px;display:flex;flex-direction:column;gap:8px;max-height:360px;overflow:auto;padding-right:4px}
     .item{border:1px solid var(--border);border-radius:14px;padding:10px 12px;background:#fff;display:flex;justify-content:space-between;gap:12px}
     .meta{min-width:0}
     .t{font-weight:900;font-size:13px}
@@ -52,15 +72,34 @@
     footer{margin-top:14px;color:var(--muted);font-size:12px;line-height:1.35}
     .hidden{display:none}
     a.link{color:var(--accent2);font-weight:900;text-decoration:underline;cursor:pointer}
+
+    /* Escalas */
+    .scale-block{border:1px solid var(--border);border-radius:16px;padding:12px;background:#fff;margin-top:10px}
+    .scale-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+    .scale-title{font-weight:900;font-size:13px}
+    .score-badge{font-weight:900;color:var(--accent2);border:1px solid var(--border);border-radius:999px;padding:6px 10px;font-size:12px}
+    .q{padding:10px 0;border-top:1px solid var(--border)}
+    .q:first-of-type{border-top:none}
+    .q .qt{font-size:13px;font-weight:800;margin-bottom:8px}
+    .opts{display:flex;flex-wrap:wrap;gap:8px}
+    .opt{
+      display:inline-flex;align-items:center;gap:8px;
+      border:1px solid var(--border);border-radius:999px;padding:8px 10px;
+      cursor:pointer;user-select:none;background:#fff;font-size:13px;font-weight:800;
+    }
+    .opt input{display:none}
+    .opt[data-on="true"]{border-color:rgba(184,137,106,.55);box-shadow:0 0 0 3px rgba(184,137,106,.12)}
+    .dot{width:10px;height:10px;border-radius:50%;background:#c9c9c9}
+    .opt[data-on="true"] .dot{background:var(--accent)}
   </style>
 </head>
 
 <body>
   <div class="wrap">
     <header>
-      <div>
-        <h1>Diário de Saúde Mental</h1>
-        <p class="sub">Check-in rápido • gráficos • tudo fica salvo no dispositivo (local)</p>
+      <div class="brand">
+        <div class="logo">Dra. Julia Peral <small>Saúde Mental</small></div>
+        <p class="sub">Check-in estruturado • rastreio de rotina (sono, exercício, alimentação) • escalas clínicas (PHQ-9, GAD-7, ASRM) • dados salvos localmente</p>
       </div>
       <div class="top-actions">
         <button id="btnExport">Exportar (JSON)</button>
@@ -71,16 +110,14 @@
     </header>
 
     <div class="warn" id="safetyBanner">
-      <strong>Atenção:</strong> você marcou risco alto.
-      Se houver risco imediato: <strong>CVV 188</strong> • <strong>SAMU 192</strong> • Emergência local.
-      <br><span style="font-size:12px;color:var(--muted)">Isto não substitui atendimento médico/urgência.</span>
+      <strong>Atenção:</strong> você marcou risco/alerta importante. Se houver risco imediato: <strong>CVV 188</strong> • <strong>SAMU 192</strong> • Emergência local.
+      <br><span style="font-size:12px;color:var(--muted)">Esta ferramenta não substitui consulta, prescrição ou atendimento de urgência.</span>
     </div>
 
     <div class="grid">
-      <!-- FORM -->
-      <section class="card">
-        <h2>Check-in <span class="chip" id="todayChip"></span></h2>
-
+      <!-- FORM (esquerda) -->
+      <section class="card" id="formCard">
+        <h2>Check-in do dia <span class="chip" id="todayChip"></span></h2>
         <div class="row">
           <div>
             <label>Data</label>
@@ -110,6 +147,34 @@
           <div class="val" id="anxietyVal">5</div>
         </div>
 
+        <label>Irritabilidade (0–10)</label>
+        <div class="scale">
+          <input type="range" id="irritability" min="0" max="10" step="1" value="4" />
+          <div class="val" id="irritabilityVal">4</div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Energia</label>
+            <select id="energy">
+              <option value="baixa">Baixa</option>
+              <option value="media" selected>Média</option>
+              <option value="alta">Alta</option>
+            </select>
+          </div>
+          <div>
+            <label>Motivação</label>
+            <select id="motivation">
+              <option value="baixa">Baixa</option>
+              <option value="media" selected>Média</option>
+              <option value="alta">Alta</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <h2 style="margin-top:0;">Sono (marcadores clínicos)</h2>
+
         <div class="row">
           <div>
             <label>Horas de sono</label>
@@ -125,7 +190,113 @@
           </div>
         </div>
 
+        <div class="row">
+          <div>
+            <label>Insônia (dificuldade para iniciar/ manter sono)?</label>
+            <select id="insomnia">
+              <option value="nao" selected>Não</option>
+              <option value="sim">Sim</option>
+            </select>
+          </div>
+          <div>
+            <label>Pesadelos / despertares frequentes?</label>
+            <select id="nightmares">
+              <option value="nao" selected>Não</option>
+              <option value="sim">Sim</option>
+            </select>
+          </div>
+        </div>
+
         <div class="divider"></div>
+        <h2 style="margin-top:0;">Rotina & hábitos (concretos)</h2>
+
+        <div class="row">
+          <div>
+            <label>Atividade física hoje?</label>
+            <select id="exerciseDone">
+              <option value="nao" selected>Não</option>
+              <option value="sim">Sim</option>
+            </select>
+          </div>
+          <div>
+            <label>Tempo de exercício (min)</label>
+            <input type="number" id="exerciseMin" min="0" max="300" step="5" placeholder="Ex: 30" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Exposição à luz natural (min)</label>
+            <input type="number" id="sunMin" min="0" max="300" step="5" placeholder="Ex: 15" />
+          </div>
+          <div>
+            <label>Passos (opcional)</label>
+            <input type="number" id="steps" min="0" max="50000" step="500" placeholder="Ex: 6000" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Alimentação (regularidade)</label>
+            <select id="mealsRegular">
+              <option value="ruim">Ruim</option>
+              <option value="regular" selected>Regular</option>
+              <option value="boa">Boa</option>
+            </select>
+          </div>
+          <div>
+            <label>Ultraprocessados hoje?</label>
+            <select id="ultraProcessed">
+              <option value="nao" selected>Não / pouco</option>
+              <option value="sim">Sim</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Água (copos/dia)</label>
+            <input type="number" id="waterCups" min="0" max="30" step="1" placeholder="Ex: 8" />
+          </div>
+          <div>
+            <label>Cafeína (xícaras)</label>
+            <input type="number" id="caffeine" min="0" max="12" step="1" placeholder="Ex: 2" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Álcool hoje?</label>
+            <select id="alcohol">
+              <option value="nao" selected>Não</option>
+              <option value="sim">Sim</option>
+            </select>
+          </div>
+          <div>
+            <label>Tempo de tela (horas)</label>
+            <input type="number" id="screenHours" min="0" max="18" step="0.5" placeholder="Ex: 5" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Contato social (mínimo 1 interação significativa)?</label>
+            <select id="socialContact">
+              <option value="nao" selected>Não</option>
+              <option value="sim">Sim</option>
+            </select>
+          </div>
+          <div>
+            <label>Prática de relaxamento / mindfulness?</label>
+            <select id="mindfulness">
+              <option value="nao" selected>Não</option>
+              <option value="sim">Sim</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <h2 style="margin-top:0;">Crise & SOS</h2>
 
         <div class="row">
           <div>
@@ -161,6 +332,7 @@
         </div>
 
         <div class="divider"></div>
+        <h2 style="margin-top:0;">Segurança</h2>
 
         <div class="row">
           <div>
@@ -180,33 +352,66 @@
         </div>
 
         <label>Observação curta (opcional)</label>
-        <textarea id="note" maxlength="240" placeholder="Ex: gatilho no trabalho; respiração ajudou."></textarea>
+        <textarea id="note" maxlength="360" placeholder="Ex: gatilho no trabalho; respiração ajudou; piora à tarde."></textarea>
 
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <div class="divider"></div>
+        <h2 style="margin-top:0;">Escalas clínicas (opcional, porém recomendado)</h2>
+
+        <div class="scale-block" id="phq9Block">
+          <div class="scale-head">
+            <div class="scale-title">PHQ-9 (depressão)</div>
+            <div class="score-badge">Score: <span id="phq9Score">0</span></div>
+          </div>
+          <div id="phq9Qs"></div>
+        </div>
+
+        <div class="scale-block" id="gad7Block">
+          <div class="scale-head">
+            <div class="scale-title">GAD-7 (ansiedade)</div>
+            <div class="score-badge">Score: <span id="gad7Score">0</span></div>
+          </div>
+          <div id="gad7Qs"></div>
+        </div>
+
+        <div class="scale-block" id="asrmBlock">
+          <div class="scale-head">
+            <div class="scale-title">ASRM (mania – autorrelato)</div>
+            <div class="score-badge">Score: <span id="asrmScore">0</span></div>
+          </div>
+          <div id="asrmQs"></div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
           <button class="primary" id="btnSave">Salvar check-in</button>
           <button id="btnReset">Limpar</button>
         </div>
 
         <footer>
-          Privacidade: dados ficam no seu navegador. Se apagar dados do navegador, os registros somem.
+          <strong>Privacidade:</strong> dados ficam no dispositivo (localStorage). Se apagar dados do navegador, os registros somem.
+          <br><strong>Uso clínico:</strong> escalas ajudam rastreio; interpretação/decisões clínicas dependem de avaliação profissional.
         </footer>
       </section>
 
-      <!-- DASH -->
+      <!-- DASH (direita) -->
       <aside class="card">
         <h2>Painel (30 dias) <span class="chip" id="countChip"></span></h2>
 
         <div class="mini">
           <div class="stat"><div><div class="k">Humor médio</div><div class="v" id="avgMood">—</div></div><div class="pill">0–10</div></div>
           <div class="stat"><div><div class="k">Ansiedade média</div><div class="v" id="avgAnx">—</div></div><div class="pill">0–10</div></div>
-          <div class="stat"><div><div class="k">Crises</div><div class="v" id="crisisCount">—</div></div><div class="pill">30d</div></div>
-          <div class="stat"><div><div class="k">SOS</div><div class="v" id="sosCount">—</div></div><div class="pill">30d</div></div>
+          <div class="stat"><div><div class="k">Sono médio</div><div class="v" id="avgSleep">—</div></div><div class="pill">h</div></div>
+          <div class="stat"><div><div class="k">Exercício (dias)</div><div class="v" id="exDays">—</div></div><div class="pill">30d</div></div>
         </div>
 
         <div class="divider"></div>
 
         <div style="font-weight:900;font-size:13px">Humor & Ansiedade</div>
         <div class="chart-wrap tall"><canvas id="chartMood"></canvas></div>
+
+        <div class="divider"></div>
+
+        <div style="font-weight:900;font-size:13px">PHQ-9 & GAD-7</div>
+        <div class="chart-wrap tall"><canvas id="chartScales"></canvas></div>
 
         <div class="divider"></div>
 
@@ -220,9 +425,103 @@
   </div>
 
   <input type="file" id="importFile" accept="application/json" class="hidden" />
-
   <script>
-    const STORAGE_KEY = "mental_checkins_v2";
+    // ======= Conteúdo das escalas =======
+    // PHQ-9 e GAD-7: 0..3 (0 = nenhum dia / 3 = quase todos os dias)
+    // ASRM: 0..4 (varia por item; aqui padronizado 0..4)
+
+    const PHQ9_ITEMS = [
+      "Pouco interesse ou prazer em fazer as coisas",
+      "Sentir-se para baixo, deprimido(a) ou sem esperança",
+      "Dificuldade para pegar no sono, manter o sono ou dormir demais",
+      "Sentir-se cansado(a) ou com pouca energia",
+      "Falta de apetite ou comer demais",
+      "Sentir-se mal consigo mesmo(a) — achar que falhou ou decepcionou a si/à família",
+      "Dificuldade de concentração (ler, TV, trabalho/estudo)",
+      "Lentidão para se mover/falar ou, ao contrário, inquietação/agitação",
+      "Pensamentos de que seria melhor estar morto(a) ou de se ferir de alguma forma"
+    ];
+
+    const GAD7_ITEMS = [
+      "Sentir-se nervoso(a), ansioso(a) ou no limite",
+      "Não conseguir parar ou controlar a preocupação",
+      "Preocupar-se demais com diversas coisas",
+      "Dificuldade para relaxar",
+      "Ficar tão agitado(a) que é difícil ficar parado(a)",
+      "Ficar irritado(a) ou facilmente aborrecido(a)",
+      "Sentir medo como se algo terrível fosse acontecer"
+    ];
+
+    const ASRM_ITEMS = [
+      "Sentiu-se mais feliz/animado(a) do que o usual?",
+      "Sentiu-se mais autoconfiante do que o usual?",
+      "Precisou de menos sono do que o usual sem se sentir cansado(a)?",
+      "Falou mais rápido/mais do que o habitual?",
+      "Teve pensamentos acelerados?",
+      "Distraiu-se com mais facilidade do que o usual?",
+      "Foi mais ativo(a) (social/sexual/trabalho) do que o usual?"
+    ];
+
+    function buildLikert(container, keyPrefix, items, labels){
+      // labels: array [{v:number, t:string}, ...]
+      const el = document.getElementById(container);
+      el.innerHTML = "";
+      items.forEach((txt, idx)=>{
+        const q = document.createElement("div");
+        q.className = "q";
+        q.innerHTML = `<div class="qt">${idx+1}. ${txt}</div>`;
+        const opts = document.createElement("div");
+        opts.className = "opts";
+        labels.forEach(l=>{
+          const id = `${keyPrefix}_${idx}_${l.v}`;
+          const w = document.createElement("label");
+          w.className = "opt";
+          w.dataset.on = "false";
+          w.innerHTML = `<span class="dot"></span>${l.t}<input type="radio" name="${keyPrefix}_${idx}" id="${id}" value="${l.v}">`;
+          w.addEventListener("click", (e)=>{
+            // marca radio
+            const input = w.querySelector("input");
+            input.checked = true;
+
+            // desmarca siblings
+            opts.querySelectorAll(".opt").forEach(o=>o.dataset.on="false");
+            w.dataset.on="true";
+
+            // update scores
+            updateScaleScores();
+          });
+          opts.appendChild(w);
+        });
+        q.appendChild(opts);
+        el.appendChild(q);
+      });
+    }
+
+    // PHQ-9 / GAD-7 labels
+    const L_0_3 = [
+      {v:0, t:"0 • Nenhum dia"},
+      {v:1, t:"1 • Alguns dias"},
+      {v:2, t:"2 • Mais da metade"},
+      {v:3, t:"3 • Quase todos"}
+    ];
+
+    // ASRM labels (0..4)
+    const L_0_4 = [
+      {v:0, t:"0 • Nada"},
+      {v:1, t:"1 • Leve"},
+      {v:2, t:"2 • Moderado"},
+      {v:3, t:"3 • Alto"},
+      {v:4, t:"4 • Muito alto"}
+    ];
+
+    // Build once on load
+    buildLikert("phq9Qs", "phq9", PHQ9_ITEMS, L_0_3);
+    buildLikert("gad7Qs", "gad7", GAD7_ITEMS, L_0_3);
+    buildLikert("asrmQs", "asrm", ASRM_ITEMS, L_0_4);
+  </script>
+  <script>
+    // ======= App =======
+    const STORAGE_KEY = "mental_checkins_v3";
     const $ = (id)=>document.getElementById(id);
 
     const todayISO = ()=>{
@@ -258,72 +557,211 @@
     }
     bindRange("mood","moodVal");
     bindRange("anxiety","anxietyVal");
+    bindRange("irritability","irritabilityVal");
     bindRange("riskIntensity","riskVal");
 
-    function updateSafety(){
+    function getRadioSum(prefix, n){
+      let sum = 0;
+      for(let i=0;i<n;i++){
+        const chosen = document.querySelector(`input[name="${prefix}_${i}"]:checked`);
+        sum += chosen ? Number(chosen.value) : 0;
+      }
+      return sum;
+    }
+
+    function setRadioFromValues(prefix, values){
+      // values: array of numbers
+      values.forEach((v, i)=>{
+        const input = document.querySelector(`input[name="${prefix}_${i}"][value="${v}"]`);
+        if(input){
+          input.checked = true;
+          const opts = input.closest(".opts");
+          if(opts){
+            opts.querySelectorAll(".opt").forEach(o=>o.dataset.on="false");
+            input.closest(".opt").dataset.on = "true";
+          }
+        }
+      });
+    }
+
+    function readRadioValues(prefix, n){
+      const vals = [];
+      for(let i=0;i<n;i++){
+        const chosen = document.querySelector(`input[name="${prefix}_${i}"]:checked`);
+        vals.push(chosen ? Number(chosen.value) : 0);
+      }
+      return vals;
+    }
+
+    function updateScaleScores(){
+      const phq9 = getRadioSum("phq9", PHQ9_ITEMS.length);
+      const gad7 = getRadioSum("gad7", GAD7_ITEMS.length);
+      const asrm = getRadioSum("asrm", ASRM_ITEMS.length);
+
+      $("phq9Score").textContent = phq9;
+      $("gad7Score").textContent = gad7;
+      $("asrmScore").textContent = asrm;
+
+      // Banner de segurança: PHQ-9 item 9 > 0 OU autoagressão sim OU intensidade alta
+      const phq9_item9 = Number(document.querySelector(`input[name="phq9_8"]:checked`)?.value || 0);
       const sh = $("selfHarmThoughts").value==="sim";
       const ri = Number($("riskIntensity").value||0);
-      $("safetyBanner").classList.toggle("show", sh || ri>=8);
+      $("safetyBanner").classList.toggle("show", sh || ri>=8 || phq9_item9>0);
     }
+
+    // também atualiza quando mudar selects de risco
     ["selfHarmThoughts","riskIntensity"].forEach(id=>{
-      $(id).addEventListener("change", updateSafety);
-      $(id).addEventListener("input", updateSafety);
+      $(id).addEventListener("change", updateScaleScores);
+      $(id).addEventListener("input", updateScaleScores);
     });
 
+    // ======= Form CRUD =======
+    let currentId = null;
+
     function getForm(){
+      const phq9Vals = readRadioValues("phq9", PHQ9_ITEMS.length);
+      const gad7Vals = readRadioValues("gad7", GAD7_ITEMS.length);
+      const asrmVals = readRadioValues("asrm", ASRM_ITEMS.length);
+
+      const phq9 = phq9Vals.reduce((a,b)=>a+b,0);
+      const gad7 = gad7Vals.reduce((a,b)=>a+b,0);
+      const asrm = asrmVals.reduce((a,b)=>a+b,0);
+
       return {
         id: currentId || uniqId(),
         date: $("date").value || todayISO(),
+
         moodEmoji: $("moodEmoji").value,
         mood: Number($("mood").value),
         anxiety: Number($("anxiety").value),
+        irritability: Number($("irritability").value),
+        energy: $("energy").value,
+        motivation: $("motivation").value,
+
         sleepHours: Number($("sleepHours").value||0),
         sleepQuality: $("sleepQuality").value,
+        insomnia: $("insomnia").value,
+        nightmares: $("nightmares").value,
+
+        exerciseDone: $("exerciseDone").value,
+        exerciseMin: Number($("exerciseMin").value||0),
+        sunMin: Number($("sunMin").value||0),
+        steps: Number($("steps").value||0),
+
+        mealsRegular: $("mealsRegular").value,
+        ultraProcessed: $("ultraProcessed").value,
+        waterCups: Number($("waterCups").value||0),
+        caffeine: Number($("caffeine").value||0),
+        alcohol: $("alcohol").value,
+        screenHours: Number($("screenHours").value||0),
+        socialContact: $("socialContact").value,
+        mindfulness: $("mindfulness").value,
+
         hadCrisis: $("hadCrisis").value==="sim",
         usedSOS: $("usedSOS").value==="sim",
         sosMed: ($("sosMed").value||"").trim(),
         sosHelp: $("sosHelp").value||"",
+
         selfHarmThoughts: $("selfHarmThoughts").value,
         riskIntensity: Number($("riskIntensity").value||0),
+
         note: ($("note").value||"").trim(),
+
+        // escalas
+        phq9, gad7, asrm,
+        phq9Vals, gad7Vals, asrmVals,
+
         createdAt: new Date().toISOString()
       };
     }
 
     function setForm(x){
       $("date").value = x.date || todayISO();
+
       $("moodEmoji").value = x.moodEmoji || "😐";
       $("mood").value = String(x.mood??5); $("moodVal").textContent=$("mood").value;
       $("anxiety").value = String(x.anxiety??5); $("anxietyVal").textContent=$("anxiety").value;
-      $("sleepHours").value = x.sleepHours ?? "";
+      $("irritability").value = String(x.irritability??4); $("irritabilityVal").textContent=$("irritability").value;
+
+      $("energy").value = x.energy || "media";
+      $("motivation").value = x.motivation || "media";
+
+      $("sleepHours").value = (x.sleepHours ?? "");
       $("sleepQuality").value = x.sleepQuality || "regular";
+      $("insomnia").value = x.insomnia || "nao";
+      $("nightmares").value = x.nightmares || "nao";
+
+      $("exerciseDone").value = x.exerciseDone || "nao";
+      $("exerciseMin").value = (x.exerciseMin ?? "");
+      $("sunMin").value = (x.sunMin ?? "");
+      $("steps").value = (x.steps ?? "");
+
+      $("mealsRegular").value = x.mealsRegular || "regular";
+      $("ultraProcessed").value = x.ultraProcessed || "nao";
+      $("waterCups").value = (x.waterCups ?? "");
+      $("caffeine").value = (x.caffeine ?? "");
+      $("alcohol").value = x.alcohol || "nao";
+      $("screenHours").value = (x.screenHours ?? "");
+      $("socialContact").value = x.socialContact || "nao";
+      $("mindfulness").value = x.mindfulness || "nao";
+
       $("hadCrisis").value = x.hadCrisis ? "sim" : "nao";
       $("usedSOS").value = x.usedSOS ? "sim" : "nao";
       $("sosMed").value = x.sosMed || "";
       $("sosHelp").value = x.sosHelp || "";
+
       $("selfHarmThoughts").value = x.selfHarmThoughts || "nao";
       $("riskIntensity").value = String(x.riskIntensity??0); $("riskVal").textContent=$("riskIntensity").value;
+
       $("note").value = x.note || "";
-      updateSafety();
+
+      // escalas
+      setRadioFromValues("phq9", x.phq9Vals || Array(PHQ9_ITEMS.length).fill(0));
+      setRadioFromValues("gad7", x.gad7Vals || Array(GAD7_ITEMS.length).fill(0));
+      setRadioFromValues("asrm", x.asrmVals || Array(ASRM_ITEMS.length).fill(0));
+
+      updateScaleScores();
     }
 
     function resetForm(){
       currentId=null;
       setForm({
         date: todayISO(),
-        moodEmoji:"😐", mood:5, anxiety:5,
-        sleepHours:"", sleepQuality:"regular",
+        moodEmoji:"😐", mood:5, anxiety:5, irritability:4,
+        energy:"media", motivation:"media",
+        sleepHours:"", sleepQuality:"regular", insomnia:"nao", nightmares:"nao",
+        exerciseDone:"nao", exerciseMin:"", sunMin:"", steps:"",
+        mealsRegular:"regular", ultraProcessed:"nao", waterCups:"", caffeine:"", alcohol:"nao",
+        screenHours:"", socialContact:"nao", mindfulness:"nao",
         hadCrisis:false, usedSOS:false, sosMed:"", sosHelp:"",
-        selfHarmThoughts:"nao", riskIntensity:0, note:""
+        selfHarmThoughts:"nao", riskIntensity:0, note:"",
+        phq9Vals:Array(PHQ9_ITEMS.length).fill(0),
+        gad7Vals:Array(GAD7_ITEMS.length).fill(0),
+        asrmVals:Array(ASRM_ITEMS.length).fill(0),
       });
     }
 
+    function upsert(rec){
+      const all=loadAll();
+      const i=all.findIndex(x=>x.id===rec.id);
+      if(i>=0){ rec.createdAt=all[i].createdAt||rec.createdAt; all[i]=rec; }
+      else all.push(rec);
+      saveAll(all);
+    }
+
+    // ======= Dashboard =======
     let chartMood=null;
+    let chartScales=null;
+
     function renderCharts(rows30){
       const asc=[...rows30].sort((a,b)=>(a.date||"").localeCompare(b.date||""));
       const labels=asc.map(x=>x.date?.slice(5).replace("-","/")||"");
+
       const mood=asc.map(x=>x.mood ?? null);
       const anx=asc.map(x=>x.anxiety ?? null);
+
+      const phq=asc.map(x=>x.phq9 ?? 0);
+      const gad=asc.map(x=>x.gad7 ?? 0);
 
       if(chartMood) chartMood.destroy();
       chartMood = new Chart($("chartMood"),{
@@ -335,6 +773,19 @@
         options:{
           responsive:true, maintainAspectRatio:false,
           scales:{ x:{ grid:{display:false}}, y:{ beginAtZero:true, suggestedMax:10 } }
+        }
+      });
+
+      if(chartScales) chartScales.destroy();
+      chartScales = new Chart($("chartScales"),{
+        type:"line",
+        data:{ labels, datasets:[
+          { label:"PHQ-9", data:phq, tension:.35 },
+          { label:"GAD-7", data:gad, tension:.35 }
+        ]},
+        options:{
+          responsive:true, maintainAspectRatio:false,
+          scales:{ x:{ grid:{display:false}}, y:{ beginAtZero:true } }
         }
       });
     }
@@ -353,10 +804,13 @@
         const flags=[];
         if(x.hadCrisis) flags.push("Crise");
         if(x.usedSOS) flags.push("SOS");
-        if(x.selfHarmThoughts==="sim" || (x.riskIntensity>=8)) flags.push("⚠️");
+        if(x.exerciseDone==="sim") flags.push("Exercício");
+        if((x.phq9??0) >= 10) flags.push("PHQ≥10");
+        if((x.gad7??0) >= 10) flags.push("GAD≥10");
+        if(x.selfHarmThoughts==="sim" || (x.phq9Vals?.[8]||0)>0 || (x.riskIntensity??0)>=8) flags.push("⚠️");
 
-        const title = `${fmtDate(x.date)} • ${x.moodEmoji||"😐"} • Humor ${x.mood}/10`;
-        const sub = `Ans ${x.anxiety}/10 • Sono ${Number.isFinite(x.sleepHours)?x.sleepHours:"—"}h • ${x.note||""}`.trim();
+        const title = `${fmtDate(x.date)} • ${x.moodEmoji||"😐"} • Humor ${x.mood}/10 • Ans ${x.anxiety}/10`;
+        const sub = `Sono ${Number.isFinite(x.sleepHours)?x.sleepHours:"—"}h • PHQ ${x.phq9??0} • GAD ${x.gad7??0} • ${x.note||""}`.trim();
 
         const el=document.createElement("div");
         el.className="item";
@@ -383,7 +837,11 @@
     }
 
     function toCSV(rows){
-      const cols=["date","moodEmoji","mood","anxiety","sleepHours","sleepQuality","hadCrisis","usedSOS","sosMed","sosHelp","selfHarmThoughts","riskIntensity","note"];
+      const cols=[
+        "date","mood","anxiety","irritability","sleepHours","sleepQuality",
+        "exerciseDone","exerciseMin","sunMin","steps","mealsRegular","ultraProcessed","waterCups","caffeine","alcohol","screenHours","socialContact","mindfulness",
+        "hadCrisis","usedSOS","sosMed","sosHelp","selfHarmThoughts","riskIntensity","phq9","gad7","asrm","note"
+      ];
       const esc=(v)=>`"${String(v??"").replaceAll('"','""')}"`;
       const lines=[cols.join(",")];
       rows.forEach(r=> lines.push(cols.map(c=>esc(r[c])).join(",")));
@@ -398,16 +856,6 @@
       URL.revokeObjectURL(url);
     }
 
-    let currentId=null;
-
-    function upsert(rec){
-      const all=loadAll();
-      const i=all.findIndex(x=>x.id===rec.id);
-      if(i>=0){ rec.createdAt=all[i].createdAt||rec.createdAt; all[i]=rec; }
-      else all.push(rec);
-      saveAll(all);
-    }
-
     function refresh(){
       const all=loadAll();
       const rows30=last30(all);
@@ -417,11 +865,12 @@
 
       $("avgMood").textContent = (mean(rows30.map(x=>x.mood)) ?? null) === null ? "—" : mean(rows30.map(x=>x.mood)).toFixed(1);
       $("avgAnx").textContent  = (mean(rows30.map(x=>x.anxiety)) ?? null) === null ? "—" : mean(rows30.map(x=>x.anxiety)).toFixed(1);
-      $("crisisCount").textContent = String(rows30.filter(x=>x.hadCrisis).length);
-      $("sosCount").textContent = String(rows30.filter(x=>x.usedSOS).length);
+      $("avgSleep").textContent = (mean(rows30.map(x=>x.sleepHours)) ?? null) === null ? "—" : mean(rows30.map(x=>x.sleepHours)).toFixed(1);
+      $("exDays").textContent = String(rows30.filter(x=>x.exerciseDone==="sim").length);
 
       renderCharts(rows30);
       renderRecent(all);
+      updateScaleScores();
     }
 
     function handleSave(){
@@ -434,6 +883,7 @@
       setTimeout(()=>{ $("btnSave").textContent="Salvar check-in"; $("btnSaveTop").textContent="Salvar"; }, 900);
     }
 
+    // ======= Eventos =======
     $("btnSave").addEventListener("click", handleSave);
     $("btnSaveTop").addEventListener("click", handleSave);
     $("btnReset").addEventListener("click", resetForm);
@@ -445,7 +895,7 @@
     });
 
     $("btnExport").addEventListener("click",()=>{
-      const payload={ exportedAt:new Date().toISOString(), version:2, records:loadAll() };
+      const payload={ exportedAt:new Date().toISOString(), version:3, records:loadAll() };
       download(`checkins_${todayISO()}.json`, JSON.stringify(payload,null,2), "application/json");
     });
 
@@ -474,6 +924,13 @@
       download(`checkins_${todayISO()}.csv`, toCSV(all), "text/csv");
     });
 
+    // Sempre que mexer nos radios das escalas, recalcula score
+    document.addEventListener("change", (e)=>{
+      if(String(e.target?.name||"").startsWith("phq9_") || String(e.target?.name||"").startsWith("gad7_") || String(e.target?.name||"").startsWith("asrm_")){
+        updateScaleScores();
+      }
+    });
+
     // init
     $("date").value=todayISO();
     resetForm();
@@ -481,5 +938,7 @@
   </script>
 </body>
 </html>
+
+
 
 
